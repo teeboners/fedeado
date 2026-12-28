@@ -8,6 +8,16 @@ Ventana flotante para League of Legends, pensada para quien juega de vez en cuan
 2. Ábrelo. Windows avisa que no reconoce la app, porque el instalador no está firmado: «Más información» y después «Ejecutar de todas formas».
 3. Acepta la licencia. Se instala solo para tu usuario, sin permiso de administrador, y se abre al terminar.
 
+### Sin el aviso de Windows
+
+Ese aviso sale con los programas poco conocidos que llegan por el navegador. Para que no aparezca, abre la terminal (clic derecho en Inicio, «Terminal») y pega esto, que baja el mismo instalador y lo abre:
+
+```powershell
+$f = "$env:TEMP\Fedeado-Setup.exe"; curl.exe -fL -o $f https://github.com/teeboners/fedeado/releases/latest/download/Fedeado-Setup.exe; if ($?) { & $f }
+```
+
+### Actualizar o quitar
+
 Para actualizar, instala la versión nueva encima: tus ajustes se conservan. Se quita desde la configuración de Windows, en Aplicaciones.
 
 ## Uso
@@ -78,5 +88,3 @@ Fedeado es software libre: puedes usarlo, estudiarlo, cambiarlo y compartirlo ba
 Eso cubre el código propio. Lo demás conserva su licencia: las letras Grenze y Fira Sans Condensed usan la SIL Open Font License (textos en `letras/`), los datos de Leaguepedia son CC BY-SA 3.0, y los recortes de `pruebas/` son de OP.GG, CommunityDragon y Riot Games.
 
 Fedeado isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
-
-Fedeado was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.

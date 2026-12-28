@@ -17,8 +17,6 @@ Riot Games no hizo, revisó ni aprobó Fedeado. El programa solo lee las API loc
 
 Fedeado isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
-Fedeado was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
-
 
 TUS DATOS
 

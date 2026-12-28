@@ -1,7 +1,7 @@
 {
   "name": "fedeado",
   "productName": "Fedeado",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Ventana flotante para League of Legends: meta por línea, builds según la partida y lo que cambió en cada parche",
   "author": "teeboners",
@@ -39,6 +39,7 @@
       "icon": "icono.ico"
     },
     "nsis": {
+      "packElevateHelper": false,
       "installerLanguages": [
         "es_ES"
       ]
