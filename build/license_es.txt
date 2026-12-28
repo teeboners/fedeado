@@ -1,0 +1,25 @@
+﻿FEDEADO
+
+Copyright (C) 2026 teeboners
+
+Fedeado es software libre: puedes usarlo, estudiarlo, cambiarlo y compartirlo bajo la Licencia Pública General de GNU (GPL), versión 3 o cualquier versión posterior. Si compartes una versión cambiada, tienes que compartir también su código, con esta misma licencia.
+
+Se entrega SIN NINGUNA GARANTÍA, en la medida en que la ley lo permita.
+
+El texto completo de la licencia (en inglés, la única versión oficial) queda en LICENSE.txt, dentro de la carpeta del programa, y está en https://www.gnu.org/licenses/gpl-3.0.html
+
+El código está en https://github.com/teeboners/fedeado
+
+
+SOBRE RIOT GAMES
+
+Riot Games no hizo, revisó ni aprobó Fedeado. El programa solo lee las API locales que publica el propio juego: no toca su memoria, no hace clic ni compra por ti. Aun así, las normas de Riot dejan en zona gris a los programas que sugieren cosas durante la partida. Usarlo es decisión tuya.
+
+Fedeado isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+
+Fedeado was created under Riot Games' "Legal Jibber Jabber" policy using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
+
+
+TUS DATOS
+
+Fedeado no pide cuenta ni contraseña, y no tiene un servidor propio. Lo que lee de tu partida se queda en este PC. A internet solo salen nombres de campeones, líneas y versiones del juego, para pedir los datos que muestra.

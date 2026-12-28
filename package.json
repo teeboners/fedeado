@@ -1,0 +1,48 @@
+{
+  "name": "fedeado",
+  "productName": "Fedeado",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ventana flotante para League of Legends: meta por línea, builds según la partida y lo que cambió en cada parche",
+  "author": "teeboners",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.teeboners.fedeado",
+    "artifactName": "Fedeado-Setup.${ext}",
+    "files": [
+      "*.js",
+      "!*.test.js",
+      "preload.cjs",
+      "index.html",
+      "estilo.css",
+      "icono.ico",
+      "letras/**"
+    ],
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      }
+    ],
+    "win": {
+      "icon": "icono.ico"
+    },
+    "nsis": {
+      "installerLanguages": [
+        "es_ES"
+      ]
+    },
+    "publish": null
+  }
+}
