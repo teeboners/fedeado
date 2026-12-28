@@ -10,7 +10,7 @@ Ventana flotante para League of Legends, pensada para quien juega de vez en cuan
 
 ### Sin el aviso de Windows
 
-Ese aviso sale con los programas poco conocidos que llegan por el navegador. Para que no aparezca, abre la terminal (clic derecho en Inicio, «Terminal») y pega esto, que baja el mismo instalador y lo abre:
+Ese aviso sale con los programas poco conocidos que llegan por el navegador. Para que no aparezca, abre la terminal (clic derecho en Inicio, «Terminal» o «Windows PowerShell») y pega esto, que baja el mismo instalador y lo abre:
 
 ```powershell
 $f = "$env:TEMP\Fedeado-Setup.exe"; curl.exe -fL -o $f https://github.com/teeboners/fedeado/releases/latest/download/Fedeado-Setup.exe; if ($?) { & $f }
