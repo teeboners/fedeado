@@ -1,5 +1,5 @@
 // La ventana flotante: queda siempre encima sin quitarle el foco al juego, y mira el cliente de LoL cada pocos segundos.
-import { app, BrowserWindow, globalShortcut, ipcMain, Menu, screen, shell, Tray } from 'electron';
+import { app, BrowserWindow, clipboard, globalShortcut, ipcMain, Menu, screen, shell, Tray } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as D from './datos.js';
@@ -11,7 +11,7 @@ const aqui = nombre => path.join(import.meta.dirname, nombre), ICONO = aqui('ico
 const limitar = (n, min, max) => Math.max(min, Math.min(max, n));
 
 const archivo = path.join(app.getPath('userData'), 'ajustes.json');
-const ajustes = { linea: 'mid', mini: false };
+const ajustes = { linea: 'mid', mini: false, tft: false, comp: null }; // tft: si se cerró en esa pestaña; comp: la composición elegida
 try { Object.assign(ajustes, JSON.parse(fs.readFileSync(archivo, 'utf8'))); } catch { /* primera vez */ }
 const guardar = cambios => { Object.assign(ajustes, cambios); fs.writeFileSync(archivo, JSON.stringify(ajustes)); };
 
@@ -58,13 +58,19 @@ const elegir = que => { mia = { clave: vista.clave ?? vista.build?.clave, ...que
 
 let agarre = null;
 const acciones = {
-  inicio: () => ({ vista, linea: ajustes.linea, mini: ajustes.mini, atajo }),
+  inicio: () => ({ vista, linea: ajustes.linea, mini: ajustes.mini, tft: ajustes.tft, comp: ajustes.comp, atajo }),
   frescura: D.frescura,
   meta: async linea => { guardar({ linea }); return V.metaDe(linea, await mios()); },
   build: V.armar,
   pros: V.pros,
   parche: async () => V.parche(await mios(), await ultimoParche()),
   notas: async p => shell.openExternal((await D.notas(p)).url),
+  tft: V.tft,
+  notasTft: p => shell.openExternal(D.paginaTft(String(p))),
+  comp: comp => guardar({ comp }),
+  enTft: si => { if (si !== ajustes.tft) guardar({ tft: si }); },
+  // Desde aquí, porque una ventana que no toma el foco no puede usar el portapapeles del navegador.
+  copiar: codigo => /^02[\da-f]{30}TFTSet\d+$/.test(codigo) && clipboard.writeText(codigo),
   video: url => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]+$/.test(url) && shell.openExternal(url),
   estilo: estilo => elegir({ estilo }),
   seguir: receta => elegir({ receta }), // la build de otra persona; sin nada, vuelve a la sugerida

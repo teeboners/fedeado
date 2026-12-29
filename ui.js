@@ -36,6 +36,7 @@ function parte(id, datos, dibujar) {
 }
 
 const minuscula = t => t[0].toLowerCase() + t.slice(1);
+const juntar = new Intl.ListFormat('es');
 const entero = new Intl.NumberFormat('es-CL');
 const pct = (n, dec = 0) => `${(n * 100).toLocaleString('es-CL', { minimumFractionDigits: dec, maximumFractionDigits: dec })}\u00a0%`;
 const img = (x, clase, alt = '') => h(`img.${clase}`, { src: x.img, alt, title: x.nombre });
@@ -203,7 +204,7 @@ function losPros(b) {
 
 // ---------- Pantallas ----------
 
-const estado = { ver: 'meta', parte: 'ahora', vista: { tipo: 'reposo' }, linea: 'mid', mini: false, atajo: null, abierto: null };
+const estado = { ver: 'meta', parte: 'ahora', vista: { tipo: 'reposo' }, linea: 'mid', mini: false, atajo: null, abierto: null, comp: null, guia: 'rondas', donde: {}, tft: 'jugar' };
 const comunes = b => [parte('habilidades', b.habilidades, habilidades), parte('ritmo', b.ritmo, ritmo)];
 
 function verPartida(v) {
@@ -287,18 +288,90 @@ function verCampeon(a) {
   ];
 }
 
+const nota = c => h('details.nota', {}, h('summary', {}, c.img ? img(c, 'pieza') : null, h('strong', {}, c.nombre), h('span', {}, SENTIDO[c.sentido])), detalles(c));
+
 function verParche() {
   const r = traer('parche'), p = r.valor;
   if (!p) return [espera(r, 'Leyendo las notas del parche…')];
-  const fila = c => h('details.nota', {}, h('summary', {}, c.img ? img(c, 'pieza') : null, h('strong', {}, c.nombre), h('span', {}, SENTIDO[c.sentido])), detalles(c));
   return [
     p.falta && h('p', {}, `Riot todavía no publica las notas del parche ${p.vigente}. Estas son las anteriores.`),
     ...p.lista.map(x => parte(`parche${x.parche}`, x, () => h('article', {},
       h('header.cabeza', {}, h('div', {}, h('h1', {}, `Parche ${x.parche}`)), h('button.accion', { onclick: () => lol.pedir('notas', x.parche) }, 'Leer las notas de Riot')),
-      x.tuyos.length ? seccion('De los que ya juegas', x.tuyos.map(fila)) : h('p', {}, 'Nada cambió en los campeones que más juegas.'),
-      x.otros.length ? seccion('Los demás', x.otros.map(fila)) : null, x.objetos.length ? seccion('Objetos y runas', x.objetos.map(fila)) : null))),
+      x.tuyos.length ? seccion('De los que ya juegas', x.tuyos.map(nota)) : h('p', {}, 'Nada cambió en los campeones que más juegas.'),
+      x.otros.length ? seccion('Los demás', x.otros.map(nota)) : null, x.objetos.length ? seccion('Objetos y runas', x.objetos.map(nota)) : null))),
   ];
 }
+
+// ---------- Teamfight Tactics ----------
+
+// Con su nombre debajo: quien vuelve al juego no reconoce las caras del set nuevo. El candado es el mismo que usa el juego.
+const fichas = lista => h('ul.quienes', {}, lista.map(c => h(`li${c.cerrado ? '.cerrado' : ''}`, {}, img(c, 'cara'), h('span', {}, cortable(c.nombre)))));
+const componentes = lista => h('ol.quienes.piezas', {}, lista.map(c => h('li', {}, img(c, 'pieza'), h('span', {}, cortable(c.nombre)))));
+const pasos = lista => h('ul.lista', {}, lista.map(p => h('li', {}, img(p, 'mini'), h('p', {}, h('b', {}, `${p.nombre}: `), `${p.como}.`))));
+
+const monedas = oro => h('span.monedas', { role: 'img', 'aria-label': `Que te queden ${oro} de oro`, title: `Que te queden ${oro} de oro` }, [10, 20, 30, 40, 50].map(n => h(`i${n <= oro ? '.llena' : ''}`)));
+const ronda = r => h('li', { 'data-tono': r.tono }, h('strong', {}, r.ronda), h('div', {},
+  h('p.accion-ronda', {}, h('b', {}, r.accion), r.oro != null && monedas(r.oro)), r.texto && h('p', {}, r.texto),
+  r.caras?.length > 0 && fichas(r.caras), r.piezas && componentes(r.piezas), r.pasos && pasos(r.pasos),
+  r.aumento && h('p', {}, h('b', {}, 'Aumento: '), r.aumento)));
+
+const copiar = (e, codigo) => { lol.pedir('copiar', codigo); e.currentTarget.textContent = 'Copiado'; };
+const lasRondas = c => h('div.grupo', {},
+  c.codigo && h('div.siguiendo', {}, h('p', {}, h('b', {}, 'Antes de empezar: '), 'pega este equipo en el Planificador del juego y activa sus recordatorios. La tienda te marcará a quién comprar.'), h('button.accion', { onclick: e => copiar(e, c.codigo) }, 'Copiar equipo')),
+  h('p', {}, 'Cada moneda son 10 de oro que te tienen que quedar. Guardadas, pagan 1 extra por ronda, hasta 5.'),
+  h('ol.rondas', {}, c.rondas.map(ronda)));
+
+const COPIAS = { 3: 'Hasta 3 estrellas, con 9 copias', 2: 'Hasta 2 estrellas, con 3 copias', 1: 'Con una copia basta' };
+const aComprar = c => h('div.grupo', {},
+  c.compra.map(g => seccion(COPIAS[g.estrellas], fichas(g.lista))),
+  c.desbloqueos.length ? seccion('Los del candado se desbloquean así', pasos(c.desbloqueos), h('p', {}, 'Guarda al menos una copia de cada uno: sin ella, aparecen cada vez menos.')) : null,
+  c.temprano.length ? seccion('Solo para empezar', fichas(c.temprano), h('p', {}, 'Véndelos cuando lleguen los de arriba.')) : null,
+  seccion('No compres', h('p', {}, 'A nadie más. La excepción es la fase 2: ahí cualquier pareja te ayuda a perder menos vida.')),
+  c.cambios.length ? seccion('Qué cambió en este parche', c.cambios.map(nota)) : null);
+
+const losObjetos = c => h('div.grupo', {},
+  seccion('Del carrusel, en este orden', componentes(c.pide)),
+  seccion('Quién lleva cada objeto', h('ul.equipan', {}, c.objetos.map(u => h('li', {}, h('div', {}, img(u, 'pieza'), h('strong', {}, u.nombre)), h('ul', {}, u.objetos.map(o => h('li', {}, img(o, 'pieza'), h('div', {}, o.de.map(p => img(p, 'chica', p.nombre))), h('span', {}, cortable(o.nombre))))))))),
+  c.mientras.length ? seccion(`Mientras no sale ${c.carga}`, fichas(c.mientras), h('p', {}, 'Dale sus objetos a uno de estos. Cuando lo vendas, vuelven a tu banca.')) : null);
+
+function elegirComp(c) {
+  estado.comp = c && { id: c.id, titulo: c.titulo }; estado.guia = 'rondas'; estado.donde = {}; cuerpo.scrollTop = 0;
+  lol.pedir('comp', estado.comp); pintar();
+}
+
+function verTft() {
+  const r = traer('tft'), t = r.valor;
+  if (!t) return [espera(r, 'Buscando qué se juega en TFT…')];
+  const c = estado.comp && (t.lista.find(x => x.id === estado.comp.id) ?? t.lista.find(x => x.titulo === estado.comp.titulo));
+  if (c) return verComp(c);
+  const cambiar = x => { estado.tft = x; cuerpo.scrollTop = 0; pintar(); };
+  const fila = x => h('li', {}, h('button.campeon.comp', { onclick: () => elegirComp(x) }, img(x.cara, 'pieza'), h('span', {}, h('strong', {}, x.nombre), h('span', {}, `Rolea en nivel ${x.nivel}${x.desbloqueos.length ? `, ${cuantos(x.desbloqueos.length, 'candado', 'candados')}` : ''}`)), h('span.piden', {}, x.pide.slice(0, 2).map(p => img(p, 'chica', p.nombre))), h('span.puesto', {}, pct(x.top4))));
+  const hay = t.lista.filter(x => ['S', 'A'].includes(x.tier)), grupos = hay.length ? [[`Las más fuertes del ${t.parche}`, hay.filter(x => x.tier === 'S')], ['También convienen', hay.filter(x => x.tier === 'A')]] : [[`Las más fuertes del ${t.parche}`, t.lista.slice(0, 12)]];
+  return [
+    estado.comp && h('p', {}, 'La composición que seguías ya casi no se juega. Elige otra.'),
+    parte('tftque', estado.tft, q => h('div.fichas', { role: 'group', 'aria-label': 'Qué ver de TFT' }, Object.entries({ jugar: 'Qué jugar', cambios: 'Qué cambió' }).map(([id, n]) => h('button', { 'aria-pressed': String(id === q), onclick: () => cambiar(id) }, n)))),
+    ...estado.tft === 'jugar' ? [
+      parte('tftlista', [t.parche, grupos], () => h('div.grupo', {},
+        h('p', {}, 'Elige una y repítela varias partidas. Si dudas, la que use los componentes que ya te salieron (los iconos) y tenga menos candados, que son campeones por desbloquear. El porcentaje es cuántas veces termina entre los 4 primeros.'),
+        grupos.map(([n, l]) => l.length ? seccion(n, h('ol.ranking', {}, l.map(fila))) : null))),
+    ] : [
+      parte('tftcambios', [t.parche, t.ajuste, t.cambios], ([p, ajuste, l]) => h('article', {},
+        h('header.cabeza', {}, h('div', {}, h('h1', {}, `TFT ${p}`)), h('button.accion', { onclick: () => lol.pedir('notasTft', p) }, 'Leer las notas de Riot')),
+        ajuste.length ? h('p', {}, `Lo último: Riot ajustó a ${juntar.format(ajuste)} a mitad de parche.`) : null,
+        l.length ? l.map(([n, x]) => seccion(n, x.map(nota))) : h('p', {}, 'No se pudieron leer los cambios de este parche.'))),
+    ],
+  ];
+}
+
+// En plena partida se va y se vuelve entre las tres partes: cada una recuerda por dónde ibas.
+function verGuia(id) { estado.donde[estado.guia] = cuerpo.scrollTop; estado.guia = id; pintar(); cuerpo.scrollTop = estado.donde[id] ?? 0; }
+
+const verComp = c => [
+  h('button.volver', { onclick: () => elegirComp(null) }, 'Elegir otra'),
+  parte('compcabeza', [c.cara, c.nombre, c.rasgos], ([x, n, r]) => h('header.cabeza', {}, img(x, 'retrato'), h('div', {}, h('h1', {}, n), h('p', {}, r.join(', '))))),
+  parte('compguia', estado.guia, g => h('div.partes.fija', { role: 'group', 'aria-label': 'Qué ver de la composición' }, Object.entries({ rondas: 'Rondas', comprar: 'Comprar', objetos: 'Objetos' }).map(([id, n]) => h('button', { 'aria-pressed': String(id === g), onclick: () => verGuia(id) }, n)))),
+  parte('compparte', [estado.guia, c], () => ({ rondas: lasRondas, comprar: aComprar, objetos: losObjetos })[estado.guia](c)),
+];
 
 // ---------- Ventana ----------
 
@@ -308,26 +381,33 @@ function pintar() {
   document.body.classList.toggle('enpartida', estado.ver === 'partida' && v.tipo === 'partida');
   $('#mini').ariaLabel = $('#mini').title = reducida ? 'Ampliar' : 'Reducir';
   document.querySelectorAll('[data-ver]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ver === estado.ver)));
-  poner(cuerpo, reducida ? [v.proximo && parte('proximo', v.proximo, proximo)] : { partida: () => verPartida(v), meta: verMeta, parche: verParche }[estado.ver]());
+  poner(cuerpo, reducida ? [v.proximo && parte('proximo', v.proximo, proximo)] : { partida: () => verPartida(v), meta: verMeta, parche: verParche, tft: verTft }[estado.ver]());
   if (reducida) lol.pedir('alto', barra.offsetHeight + cuerpo.scrollHeight);
 }
 
+let altura = 0; // por dónde ibas al reducir la ventana
+
 function ver(cual) {
-  if (estado.ver === cual) estado.abierto = null; // tocar «Meta» de nuevo vuelve a la lista
-  estado.ver = cual; cuerpo.scrollTop = 0;
+  const misma = estado.ver === cual;
+  if (misma && !estado.mini) { estado.abierto = null; if (cual === 'tft') elegirComp(null); } // tocar «Meta» o «TFT» de nuevo vuelve a la lista
+  if (!misma || !estado.mini) altura = cuerpo.scrollTop = 0;
+  estado.ver = cual; lol.pedir('enTft', cual === 'tft');
   if (estado.mini) reducir(false); else pintar();
+  pie();
 }
 
 function reducir(si) {
+  if (si) altura = cuerpo.scrollTop;
   estado.mini = si; lol.pedir('mini', si);
   if (!si) lol.pedir('alto', 0);
   pintar();
+  if (!si) cuerpo.scrollTop = altura;
 }
 
 async function pie() {
-  const f = await lol.pedir('frescura').catch(() => null), min = f?.t && Math.round((Date.now() - f.t) / 6e4);
+  const tft = estado.ver === 'tft', f = await lol.pedir('frescura', tft).catch(() => null), min = f?.t && Math.round((Date.now() - f.t) / 6e4);
   const hace = min == null ? '' : min < 2 ? 'recién actualizado' : min < 90 ? `actualizado hace ${min} min` : min < 2880 ? `actualizado hace ${Math.round(min / 60)} h` : `actualizado hace ${Math.round(min / 1440)} días`;
-  $('#pie').replaceChildren(f ? `${f.enLinea ? '' : 'Sin conexión. '}Parche ${f.parche}${hace && `, ${hace}`}` : 'Sin conexión y sin datos guardados todavía', h('span', {}, 'OP.GG, Leaguepedia y Riot'));
+  $('#pie').replaceChildren(f ? `${f.enLinea ? '' : 'Sin conexión. '}${tft ? 'TFT' : 'Parche'} ${f.parche}${hace && `, ${hace}`}` : 'Sin conexión y sin datos guardados todavía', h('span', {}, tft ? 'OP.GG y Riot' : 'OP.GG, Leaguepedia y Riot'));
 }
 
 const enJuego = v => v.tipo !== 'reposo';
@@ -353,10 +433,10 @@ barra.addEventListener('lostpointercapture', soltar);
 
 lol.alCambiar(recibir);
 lol.pedir('inicio').then(i => {
-  Object.assign(estado, { linea: i.linea, atajo: i.atajo, mini: i.mini });
+  Object.assign(estado, { linea: i.linea, atajo: i.atajo, mini: i.mini, comp: i.comp, ver: i.tft ? 'tft' : estado.ver });
   $('#ocultar').title = i.atajo ? `Ocultar. Vuelve con ${i.atajo}` : 'Ocultar. Vuelve desde el icono junto al reloj';
   recibir(i.vista); pintar(); pie();
 });
-// Lo que ya se pidió vale media hora: la app puede quedar abierta días y el meta se mueve.
-setInterval(() => { if (!estado.abierto) pedidos.clear(); if (estado.ver !== 'partida') pintar(); }, 30 * 6e4);
+// Lo que ya se pidió vale media hora: la app puede quedar abierta días y el meta se mueve. Lo que se está siguiendo no cambia a mitad de una partida.
+setInterval(() => { if (!estado.abierto && !(estado.ver === 'tft' && estado.comp)) pedidos.clear(); if (estado.ver !== 'partida') pintar(); }, 30 * 6e4);
 setInterval(pie, 6e4);

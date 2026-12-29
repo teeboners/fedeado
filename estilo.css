@@ -196,6 +196,49 @@ details li { color: var(--bruma); padding-left: 10px; text-indent: -10px; }
 .mensaje > * + * { margin-top: 8px; }
 .espera { padding: 4px 0; }
 
+/* ---------- Teamfight Tactics ---------- */
+
+.comp { grid-template-columns: 38px 1fr auto 40px; }
+.comp > span:not([class]) { display: grid; }
+.piden { display: flex; gap: 3px; }
+.chica { width: 20px; height: 20px; }
+
+.quienes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.quienes li { position: relative; font-size: 12px; line-height: 1.1; text-align: center; color: var(--bruma); }
+.quienes .cara { width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 3px; }
+.quienes span { display: block; margin-inline: -4px; }
+:is(.quienes, .lista) + p { margin-top: 6px; }
+.piezas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.piezas .pieza { margin: 0 auto 3px; }
+/* Un candado en la esquina, como en el Planificador del juego. */
+.cerrado::before, .cerrado::after { content: ''; position: absolute; }
+.cerrado::before { top: 0; right: 0; width: 18px; height: 18px; border-bottom-left-radius: 3px; background: linear-gradient(var(--hueso), var(--hueso)) 50% 8px / 10px 7px no-repeat var(--rio); }
+.cerrado::after { top: 3px; right: 6px; width: 6px; height: 5px; border: 1.5px solid var(--hueso); border-bottom: 0; border-radius: 3px 3px 0 0; }
+
+/* El -14px descuenta el relleno del cuerpo; el contorno tapa los nombres que sobresalen de sus iconos. */
+.partes.fija { position: sticky; top: -14px; z-index: 1; background: var(--rio); outline: 4px solid var(--rio); }
+
+/* Dorado lleno es gastar; solo el borde, guardar. Se entiende leyendo nada más que las etiquetas. */
+.rondas { display: grid; gap: 11px; }
+.rondas > li { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding-top: 11px; border-top: 1px solid var(--linea); }
+.rondas > li > strong { font-size: 19px; line-height: 1.05; }
+.rondas > li > div > * + * { margin-top: 6px; }
+.rondas p { line-height: 1.3; }
+.accion-ronda { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.accion-ronda b { padding: 2px 9px; border: 1px solid var(--bruma); border-radius: 3px; }
+[data-tono=gasta] .accion-ronda b { background: var(--oro); border-color: var(--oro); color: var(--rio); }
+[data-tono=guarda] .accion-ronda b { border-color: var(--oro); color: var(--oro); }
+.monedas { display: flex; flex: none; gap: 4px; }
+.monedas i { width: 10px; height: 10px; border: 1.5px solid var(--oro); border-radius: 50%; }
+.monedas .llena { background: var(--oro); }
+
+.equipan { display: grid; gap: 14px; }
+.equipan > li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; }
+.equipan strong { display: block; margin-top: 4px; }
+.equipan ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.equipan ul li { font-size: 12px; line-height: 1.15; color: var(--bruma); }
+.equipan ul div { display: flex; gap: 2px; margin: 2px 0 4px; }
+
 /* Reducida: solo la próxima compra. */
 .reducida #cuerpo { padding-block: 0; overflow: hidden; flex: none; }
 .reducida .proximo { margin-right: calc(var(--lado) * -1); padding-right: var(--lado); }
