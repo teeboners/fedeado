@@ -116,6 +116,8 @@ export function composicion(d, cat) {
 export function rondas(c, nombre) {
   const temprana = c.desbloqueos.find(([k]) => corta(k) === 'Seraphine')?.[0], siguen = c.unidades.filter(u => u.estrellas === 3 && u.costo === 2).map(u => u.clave);
   const cerrados = c.desbloqueos.filter(([k]) => k !== temprana && c.busca.includes(k)); // no salen en la tienda hasta cumplir lo que piden
+  // Piden un nivel que todavía no tienes, o tener en la mesa a alguien que todavía no sale: Wukong, a Xayah.
+  const luego = ([, como]) => como.match(/nivel (\d+)/)?.[1] >= c.nivel || c.unidades.some(u => u.costo > 2 && palabra(nombre(u.clave)).test(como));
   const primero = 'el que dé oro u objetos. Es temprano para casarte con un rasgo.', tercero = 'el que te haga más fuerte ahora mismo. Para ganar oro ya es tarde.';
   const segundo = c.aumentos.length ? `el que dé objetos, o ${c.aumentos.length > 1 ? 'alguno de estos: ' : ''}${c.aumentos.join(', ')}.` : 'el que dé objetos. Si vienes perdiendo mucha vida, uno que te haga más fuerte ya.';
   const gasta = (ronda, accion, texto, mas) => ({ ronda, tono: 'gasta', accion, texto, ...mas }), guarda = (ronda, accion, texto, mas) => ({ ronda, tono: 'guarda', accion, oro: 50, texto, ...mas });
@@ -151,7 +153,8 @@ export function rondas(c, nombre) {
     ],
   }[c.nivel];
   const tirada = medio.findIndex(r => r.caras === c.busca);
-  if (cerrados.length) medio.splice(tirada, 0, { ronda: `Antes de ${medio[tirada].ronda.split(' ')[0]}`, accion: 'Desbloquea', texto: 'Solo entonces sale en la tienda, a la derecha. Guarda una copia: sin ella, aparece cada vez menos.', pasos: cerrados });
+  const abre = (ronda, pasos) => pasos.length ? [{ ronda, accion: 'Desbloquea', texto: 'Solo entonces sale en la tienda, a la derecha. Guarda una copia: sin ella, aparece cada vez menos.', pasos }] : [];
+  medio.splice(tirada, 1, ...abre(`Antes de ${medio[tirada].ronda.split(' ')[0]}`, cerrados.filter(x => !luego(x))), medio[tirada], ...abre('Luego', cerrados.filter(luego)));
   return [
     gasta('1-2 a 1-4', 'Compra parejas', 'Y a cualquiera de estos. No subas de nivel ni rolees todavía.', { caras: c.temprano }),
     c.nivel === 5

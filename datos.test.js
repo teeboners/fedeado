@@ -68,7 +68,7 @@ test('sin las notas de TFT, la guía sale igual', async () => {
   D.usarCarpeta(dir);
   globalThis.fetch = async () => ({ ok: false, status: 404 });
   const t = await D.tft();
-  assert.deepEqual([t.notas, t.parche, t.composiciones.length], [null, '19.2b', 6]);
+  assert.deepEqual([t.notas, t.parche, t.composiciones.length], [null, '19.2b', 7]);
   assert.equal(D.paginaTft('19.2b'), 'https://teamfighttactics.leagueoflegends.com/es-mx/news/game-updates/teamfight-tactics-patch-19-2/');
   globalThis.fetch = red;
   fs.rmSync(dir, { recursive: true });

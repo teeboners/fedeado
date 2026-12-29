@@ -26,14 +26,19 @@ test('arma los mismos códigos de equipo que publica OP.GG', () => {
 
 test('la guía de rondas va en orden, desbloquea antes de rolear y pasa una vez por el carrusel', () => {
   for (const d of composiciones) {
-    const c = T.composicion(d, cat), r = T.rondas(c, nombre), cuando = r.slice(0, -1).map(x => x.ronda.match(/\d-\d/)[0]);
+    const c = T.composicion(d, cat), r = T.rondas(c, nombre), cuando = r.map(x => x.ronda.match(/\d-\d/)?.[0]).filter(Boolean);
     assert.deepEqual(cuando, [...cuando].sort(), c.nombre);
     assert.equal(r.filter(x => x.piezas).length, 1);
     assert.equal(r.at(-1).accion, 'Gasta todo');
     assert.ok(!/undefined|null|NaN/.test(JSON.stringify(r)), c.nombre);
     const antes = r.slice(0, r.findIndex(x => x.caras === c.busca && /olea/.test(x.accion))).flatMap(x => [...x.pasos?.map(([k]) => k) ?? [], ...x.accion === 'Rolea 4 veces' ? x.caras : []]);
-    for (const [k] of c.desbloqueos) if (c.busca.includes(k)) assert.ok(antes.includes(k), `${c.nombre}: ${nombre(k)}`);
+    for (const [k] of c.desbloqueos) if (c.busca.includes(k) && nombre(k) !== 'Wukong') assert.ok(antes.includes(k), `${c.nombre}: ${nombre(k)}`);
   }
+});
+
+test('lo que pide a alguien que todavía no sale se desbloquea después de rolear', () => {
+  const pasos = T.rondas(comp('Gu Feng Xayah'), nombre).filter(r => r.pasos || /rolea$/.test(r.accion)).map(r => [r.ronda, r.pasos?.map(([k]) => nombre(k)).join()]);
+  assert.deepEqual(pasos, [['Antes de 4-2', 'Alune'], ['4-2 a 4-5', undefined], ['Luego', 'Wukong']]); // Wukong pide tener a Xayah en el tablero
 });
 
 test('en un set nuevo la guía sale igual, sin los candados ni el código, que son del 19', () => {
