@@ -2,6 +2,15 @@
 
 Ventana flotante para League of Legends y Teamfight Tactics, pensada para quien juega de vez en cuando: qué está fuerte en el parche, a quién elegir, qué armar según lo que pasa en la partida y, en TFT, qué hacer en cada ronda.
 
+**Es gratis, sin publicidad y de código abierto.** No pide cuenta ni vende nada. Más abajo está [todo lo que usa en tu PC](#permisos).
+
+<p align="center">
+  <img src="imagenes/partida.gif" width="380" alt="Fedeado durante una partida de LoL con Briar. El próximo objeto se ilumina a medida que junta oro y en el minuto 13 avisa que ya alcanza. En el minuto 21 recomienda un objeto de defensa, porque Twitch va muy fuerte. Después muestra builds de otras personas y cuánto daño hace cada rival.">
+  <img src="imagenes/tft.gif" width="380" alt="Fedeado en TFT. Se elige una composición de la lista y aparecen sus rondas, a quién comprar, qué sacar del carrusel, quién lleva cada objeto y qué cambió en el parche.">
+</p>
+
+Es la app real, con datos del parche 26.24 de LoL y del 19.2b de TFT. La partida está grabada, acelerada y sin nombres de jugadores. Solo se agregaron el rótulo claro de arriba y el mouse.
+
 ## Instalar
 
 1. Descarga [Fedeado-Setup.exe](https://github.com/teeboners/fedeado/releases/latest/download/Fedeado-Setup.exe), para Windows 10 u 11 de 64 bits.
@@ -19,6 +28,22 @@ $f = "$env:TEMP\Fedeado-Setup.exe"; curl.exe -fL -o $f https://github.com/teebon
 ### Actualizar o quitar
 
 Para actualizar, instala la versión nueva encima: tus ajustes se conservan. Se quita desde la configuración de Windows, en Aplicaciones.
+
+## Permisos
+
+No pide permiso de administrador. Esto es todo lo que usa:
+
+| Qué usa | Para qué |
+| --- | --- |
+| Lo que el cliente de LoL y el juego publican dentro de tu PC | Leer la selección de campeones, tu partida, tus maestrías y la versión de tu última partida. Solo consulta: no elige, no compra y no cambia nada. Para entrar busca la carpeta donde Riot lo instaló y usa la clave temporal que hay ahí, que no se guarda ni sale de tu PC |
+| Internet | Bajar los datos de OP.GG, Leaguepedia, CommunityDragon y Riot. Solo salen nombres de campeones y objetos, la línea y la versión del juego. Nunca tu oro, tus resultados ni nombres de jugadores |
+| La carpeta `%APPDATA%\Fedeado` | Guardar tus ajustes y la última copia de esos datos |
+| El portapapeles | Dejar ahí el código de un equipo de TFT, solo cuando pulsas «Copiar equipo». Nunca lo lee |
+| Ctrl+Alt+L y quedar encima de otras ventanas | Que la muestres u ocultes sin salir del juego |
+
+No tiene publicidad, compras ni estadísticas de uso, y no hay un servidor de Fedeado que reciba algo. No se abre sola con Windows, no mira tu pantalla ni lo que escribes, y no toca la memoria del juego. Con TFT no se conecta: solo muestra la guía.
+
+Los sitios que consulta ven tu dirección IP, como cualquier página que visitas. Las notas de Riot y los videos de los combos, que son de YouTube, se abren en tu navegador cuando los pulsas.
 
 ## Uso
 
@@ -78,8 +103,6 @@ La guía es la misma toda la partida: no lee tu tablero ni tu oro. Riot [no perm
 
 Cada respuesta queda guardada en `%APPDATA%\Fedeado\datos`: sin internet se usa la última.
 
-No pide cuenta ni contraseña, y no tiene un servidor propio. Lo que lee de tu partida se queda en tu PC: a internet solo salen nombres de campeones, líneas y versiones del juego, para pedir los datos de la tabla.
-
 ## Código
 
 - `motor.js`: decide qué recomendar en LoL. Solo cálculo.
@@ -104,6 +127,6 @@ No pide cuenta ni contraseña, y no tiene un servidor propio. Lo que lee de tu p
 
 Fedeado es software libre: puedes usarlo, estudiarlo, cambiarlo y compartirlo bajo la [GPL](LICENSE), versión 3 o posterior. Si compartes una versión cambiada, tienes que compartir también su código, con esta misma licencia. Viene sin ninguna garantía.
 
-Eso cubre el código propio. Lo demás conserva su licencia: las letras Grenze y Fira Sans Condensed usan la SIL Open Font License (textos en `letras/`), los números de campeón de los códigos de equipo salen de [tft-double-up](https://github.com/cosminpm/tft-double-up) (Apache 2.0), los datos de Leaguepedia son CC BY-SA 3.0, y los recortes de `pruebas/` son de OP.GG, CommunityDragon y Riot Games.
+Eso cubre el código propio. Lo demás conserva su licencia: las letras Grenze y Fira Sans Condensed usan la SIL Open Font License (textos en `letras/`), los números de campeón de los códigos de equipo salen de [tft-double-up](https://github.com/cosminpm/tft-double-up) (Apache 2.0), los datos de Leaguepedia son CC BY-SA 3.0, los recortes de `pruebas/` son de OP.GG, CommunityDragon y Riot Games, y las ilustraciones del juego que se ven en `imagenes/` son de Riot Games.
 
 Fedeado isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
