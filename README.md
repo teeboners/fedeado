@@ -1,6 +1,6 @@
 # Fedeado
 
-Ventana flotante para League of Legends, pensada para quien juega de vez en cuando: qué está fuerte en el parche, a quién elegir y qué armar según lo que pasa en la partida.
+Ventana flotante para League of Legends y Teamfight Tactics, pensada para quien juega de vez en cuando: qué está fuerte en el parche, a quién elegir, qué armar según lo que pasa en la partida y, en TFT, qué hacer en cada ronda.
 
 ## Instalar
 
@@ -27,7 +27,8 @@ Se abre con el acceso directo «Fedeado» del escritorio.
 - **Mover:** arrastrar la barra de arriba. La posición queda guardada.
 - **Ocultar o mostrar:** Ctrl+Alt+L, o un clic en el icono junto al reloj.
 - **En partida:** «Ahora» trae lo urgente en una pantalla (próximo objeto, tu duelo, de quién cuidarse y el plan); «Builds», lo que armaron otras personas; «Rivales», el detalle.
-- **Reducir:** el botón de las dos líneas deja solo el próximo objeto.
+- **TFT:** eliges una composición y su guía queda a la vista toda la partida.
+- **Reducir:** el botón de las dos líneas deja solo el próximo objeto o, fuera de una partida de LoL, solo la barra.
 - **Cerrar:** clic derecho en el icono junto al reloj.
 - **Encima del juego:** solo se ve si el juego está en modo «Sin bordes» o «Ventana». En pantalla completa hay que dejarla en otro monitor.
 
@@ -48,6 +49,19 @@ En «Builds» están las builds completas de otras personas contra tu mismo riva
 
 Los minutos que faltan para un objeto salen del oro que ganaste en los últimos cuatro; en una partida real de prueba el error típico fue de un minuto o menos. El oro sin gastar de los demás no se conoce ni se estima.
 
+## Teamfight Tactics
+
+La pestaña «TFT» muestra las composiciones más fuertes del parche, con los componentes que más usan y cuántos campeones hay que desbloquear. Al elegir una:
+
+- **Rondas:** cuándo comprar, guardar, subir de nivel o rolear, cuánto oro te tiene que quedar, qué sacar del carrusel y qué aumento elegir.
+- **Comprar:** a quién y hasta cuántas estrellas, a quién no, y cómo se desbloquean los campeones con candado.
+- **Objetos:** qué componentes juntar, quién lleva cada objeto y quién los sostiene mientras no sale tu campeón principal.
+- **Copiar equipo:** el código se pega en el Planificador de equipo del juego y, con sus recordatorios activos, la tienda marca a quién comprar.
+
+En «Qué cambió» están los cambios del parche, primero los de esas composiciones.
+
+La guía es la misma toda la partida: no lee tu tablero ni tu oro. Riot [no permite en TFT](https://developer.riotgames.com/docs/tft) las apps que dicen qué hacer según lo que va pasando, y sí las recomendaciones fijas que se eligen antes de jugar.
+
 ## De dónde salen los datos
 
 | Qué | Fuente | Se renueva |
@@ -57,6 +71,9 @@ Los minutos que faltan para un objeto salen del oro que ganaste en los últimos 
 | Objetos, campeones y versión | Data Dragon y CommunityDragon | versión: cada hora |
 | Combos y sus videos | OP.GG (el de Malphite con R: Mobalytics y Tacter) | 14 días |
 | Cambios del parche | Notas oficiales de Riot | 24 horas |
+| Composiciones de TFT | OP.GG (servidor MCP público): Platino o más, últimos tres días | 6 horas |
+| Campeones, rasgos y objetos de TFT | CommunityDragon y Data Dragon | 7 días |
+| Niveles y oro por ronda en TFT | Guías de [BunnyMuffins](https://bunnymuffins.lol/tft-leveling-guide/), [MetaBot](https://metabot.gg/en/TFT/guides/tft-when-to-roll-vs-level-up-shop-odds) y [TFT Ninja](https://tft.ninja/guides/game-mechanics/economy) | escrito a mano |
 | Tu partida: oro, objetos, rivales | API local del juego, en este PC | 2,5 segundos |
 
 Cada respuesta queda guardada en `%APPDATA%\Fedeado\datos`: sin internet se usa la última.
@@ -65,7 +82,8 @@ No pide cuenta ni contraseña, y no tiene un servidor propio. Lo que lee de tu p
 
 ## Código
 
-- `motor.js`: decide qué recomendar. Solo cálculo.
+- `motor.js`: decide qué recomendar en LoL. Solo cálculo.
+- `tft.js`: lee las composiciones de TFT y arma la guía de rondas. Solo cálculo.
 - `datos.js`: internet y copia en disco.
 - `riot.js`: lee el cliente y la partida, solo con consultas GET.
 - `vista.js`: arma lo que muestra cada pantalla.
@@ -73,11 +91,12 @@ No pide cuenta ni contraseña, y no tiene un servidor propio. Lo que lee de tu p
 
 `npm install` baja lo necesario, `npm start` abre la app y `npm run dist` arma el instalador en `dist/`.
 
-`npm test` usa datos reales del parche 26.24, recortados y sin nombres de jugadores (`pruebas/`). No necesita internet.
+`npm test` usa datos reales del parche 26.24 de LoL y del 19.2b de TFT, recortados y sin nombres de jugadores (`pruebas/`). No necesita internet.
 
 ## Límites
 
-- Funciona en la Grieta del Invocador y en ARAM. No da recomendaciones de Arena ni de aumentos: Riot no permite publicar sus porcentajes de victoria.
+- En LoL funciona en la Grieta del Invocador y en ARAM. No da recomendaciones de Arena ni de aumentos: Riot no permite publicar sus porcentajes de victoria.
+- En TFT, cómo se desbloquea cada campeón y los códigos de equipo están escritos a mano para el set 19, Tour Prismático. En un set nuevo la guía sigue saliendo, pero sin candados ni «Copiar equipo» hasta actualizarla.
 - Riot no revisó ni aprobó esta app, y pide registrar en su portal las que usan otras personas: esta no está registrada. Solo lee las API locales que publica el propio juego: no toca la memoria, no hace clic ni compra. Aun así, sus normas dejan en zona gris a las apps que sugieren cosas durante la partida. Usarla es decisión tuya.
 - La API del cliente (selección de campeones y maestría) no tiene soporte oficial y puede cambiar con cualquier parche.
 
@@ -85,6 +104,6 @@ No pide cuenta ni contraseña, y no tiene un servidor propio. Lo que lee de tu p
 
 Fedeado es software libre: puedes usarlo, estudiarlo, cambiarlo y compartirlo bajo la [GPL](LICENSE), versión 3 o posterior. Si compartes una versión cambiada, tienes que compartir también su código, con esta misma licencia. Viene sin ninguna garantía.
 
-Eso cubre el código propio. Lo demás conserva su licencia: las letras Grenze y Fira Sans Condensed usan la SIL Open Font License (textos en `letras/`), los datos de Leaguepedia son CC BY-SA 3.0, y los recortes de `pruebas/` son de OP.GG, CommunityDragon y Riot Games.
+Eso cubre el código propio. Lo demás conserva su licencia: las letras Grenze y Fira Sans Condensed usan la SIL Open Font License (textos en `letras/`), los números de campeón de los códigos de equipo salen de [tft-double-up](https://github.com/cosminpm/tft-double-up) (Apache 2.0), los datos de Leaguepedia son CC BY-SA 3.0, y los recortes de `pruebas/` son de OP.GG, CommunityDragon y Riot Games.
 
 Fedeado isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

@@ -1,9 +1,9 @@
 {
   "name": "fedeado",
   "productName": "Fedeado",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
-  "description": "Ventana flotante para League of Legends: meta por línea, builds según la partida y lo que cambió en cada parche",
+  "description": "Ventana flotante para League of Legends y Teamfight Tactics: meta, builds según la partida, guía de TFT por ronda y lo que cambió en cada parche",
   "author": "teeboners",
   "license": "GPL-3.0-or-later",
   "type": "module",
