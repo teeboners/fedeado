@@ -61,3 +61,15 @@ test('sin red usa la última copia, y si no hay ninguna lo dice', async () => {
   await assert.rejects(D.guardado('d', 1, falla), /sin red/);
   fs.rmSync(dir, { recursive: true });
 });
+
+test('sin las notas de TFT, la guía sale igual', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fedeado-')), red = globalThis.fetch;
+  for (const f of ['version.json', 'tft.json', 'tft-TFTSet19.json']) fs.copyFileSync(path.join('pruebas/datos', f), path.join(dir, f));
+  D.usarCarpeta(dir);
+  globalThis.fetch = async () => ({ ok: false, status: 404 });
+  const t = await D.tft();
+  assert.deepEqual([t.notas, t.parche, t.composiciones.length], [null, '19.2b', 6]);
+  assert.equal(D.paginaTft('19.2b'), 'https://teamfighttactics.leagueoflegends.com/es-mx/news/game-updates/teamfight-tactics-patch-19-2/');
+  globalThis.fetch = red;
+  fs.rmSync(dir, { recursive: true });
+});

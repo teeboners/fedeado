@@ -1,5 +1,6 @@
 // Arma lo que muestra cada pantalla: junta los datos de internet con lo que pasa en la partida.
 import * as D from './datos.js';
+import * as T from './tft.js';
 import * as M from './motor.js';
 
 const GRIETA = 11, ABISMO = 12, BOTAS = 1001; // los números que usa Riot para los mapas y las botas básicas
@@ -234,4 +235,44 @@ export async function parche(mios = new Map(), desde = null) {
   }
   if (!lista.length) throw new Error('No se pudieron leer las notas del parche');
   return { vigente, desde, falta: lista[0].parche !== vigente, lista };
+}
+
+// ---------- Teamfight Tactics ----------
+
+export async function tft() {
+  const { composiciones, parche, cat, v, notas } = await D.tft(), { campeones: C, rasgos: R, objetos: O } = cat;
+  const foto = (que, k) => `${D.DD}/cdn/${v}/img/tft-${que}/${k}.png`, pieza = k => ({ nombre: O[k].nombre, img: foto('item', k) });
+
+  // Las notas nombran las cosas; aquí se les pone la imagen y se junta lo del parche con lo de su ajuste.
+  const imagenes = new Map([['item', O], ['trait', R], ['champion', C]].flatMap(([que, x]) => Object.entries(x).map(([k, { nombre }]) => [nombre, { que, img: foto(que, k) }])));
+  const cambios = new Map((notas?.cambios ?? []).map(({ nombre, sentido, porque, lineas }) => [nombre, { nombre, sentido, porque, detalles: [{ titulo: '', lineas }], ...imagenes.get(nombre) }]));
+  for (const { nombre, sentido, lineas } of notas?.ajuste ?? []) {
+    const antes = cambios.get(nombre), titulo = `Ajuste ${parche}${notas.traducido ? '' : ', en inglés'}`;
+    cambios.set(nombre, { ...antes ?? { nombre, porque: '', detalles: [], ...imagenes.get(nombre) }, sentido: !antes || antes.sentido === sentido ? sentido : 'cambia', detalles: [{ titulo, lineas }, ...antes?.detalles ?? []] });
+  }
+
+  const lista = composiciones.map(d => T.composicion(d, cat)).sort((a, b) => a.puesto - b.puesto).map(c => {
+    const cerrados = c.desbloqueos.map(([k]) => k), cara = k => ({ nombre: C[k].nombre, img: foto('champion', k), cerrado: cerrados.includes(k) });
+    const paso = ([k, como]) => ({ ...cara(k), como }), conObjetos = c.unidades.filter(u => u.objetos.length);
+    return {
+      id: c.id, titulo: c.titulo, nombre: c.nombre, tier: c.tier, top4: c.top4, nivel: c.nivel, codigo: c.codigo, cara: cara(c.titulares[0]), pide: c.pide.map(pieza),
+      rasgos: c.rasgos.map(([k, n]) => `${n} ${R[k].nombre}`),
+      rondas: T.rondas(c, k => C[k].nombre).map(r => ({ ...r, caras: r.caras?.map(cara), piezas: r.piezas?.map(pieza), pasos: r.pasos?.map(paso) })),
+      compra: [3, 2, 1].map(estrellas => ({ estrellas, lista: c.unidades.filter(u => u.estrellas === estrellas).map(u => cara(u.clave)) })).filter(g => g.lista.length),
+      temprano: c.temprano.filter(k => !c.unidades.some(u => u.clave === k)).map(cara), desbloqueos: c.desbloqueos.map(paso),
+      objetos: [...conObjetos].sort((a, b) => (b.clave === c.carga) - (a.clave === c.carga) || b.objetos.length - a.objetos.length).map(u => ({ ...cara(u.clave), objetos: u.objetos.map(o => ({ ...pieza(o), de: O[o].de.map(pieza) })) })),
+      carga: C[c.carga].nombre, mientras: c.mientras.map(cara),
+      cambios: [...c.unidades.map(u => C[u.clave].nombre), ...c.rasgos.map(([k]) => R[k].nombre)].map(n => cambios.get(n)).filter(Boolean),
+    };
+  });
+  const fuertes = lista.filter(c => ['S', 'A'].includes(c.tier)), enUso = new Set((fuertes.length ? fuertes : lista).flatMap(c => c.cambios.map(x => x.nombre)));
+  const ajuste = notas?.ajuste.map(c => c.nombre) ?? [], todos = [...cambios.values()].sort((a, b) => ajuste.includes(b.nombre) - ajuste.includes(a.nombre)); // lo último, primero
+  return {
+    parche, lista, ajuste,
+    cambios: [
+      ['En las composiciones que convienen', todos.filter(c => enUso.has(c.nombre))],
+      ['Otros campeones y rasgos', todos.filter(c => ['champion', 'trait'].includes(c.que) && !enUso.has(c.nombre))],
+      ['Objetos', todos.filter(c => c.que === 'item')], ['Aumentos', todos.filter(c => !c.que)],
+    ].filter(([, l]) => l.length),
+  };
 }

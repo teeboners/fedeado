@@ -1,7 +1,8 @@
 // Todo lo que viene de internet. Cada respuesta queda en disco: si la red falla, se usa la última.
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { LINEAS, leerObjeto, porEstilo, sentido } from './motor.js';
+import { LINEAS, leerObjeto, limpio, porEstilo, sentido } from './motor.js';
+import * as T from './tft.js';
 
 export const DD = 'https://ddragon.leagueoflegends.com';
 const CD = 'https://raw.communitydragon.org/latest';
@@ -166,7 +167,11 @@ export const lineaDeCampeon = async clave => {
   return Object.keys(LINEAS).sort((a, b) => cuota(b) - cuota(a))[0];
 };
 
-export const frescura = async () => { const v = await version(); return { parche: parche(v), t: memoria.get(`meta-${v}`)?.t ?? null, enLinea }; };
+export const frescura = async deTft => {
+  if (deTft) return { parche: (await tft()).parche, t: memoria.get('tft').t ?? null, enLinea };
+  const v = await version();
+  return { parche: parche(v), t: memoria.get(`meta-${v}`)?.t ?? null, enLinea };
+};
 
 const cuenta = x => ({ play: x.play, win: x.win });
 // OP.GG usa el nombre en inglés, en mayúsculas y con guion bajo: DR_MUNDO, KSANTE, NUNU_WILLUMP.
@@ -322,8 +327,6 @@ export const prosPorLinea = async () => {
 
 // ---------- Notas de parche de Riot ----------
 
-const limpio = h => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-
 export function leerNotas(html) {
   const secciones = [...html.matchAll(/<h2 id="patch-([\w-]+)"/g)].map(m => [m.index, m[1]]);
   const cambios = [...html.matchAll(/<h3 class="change-title"[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3 class="change-title"|<h2 |$)/g)].map(m => {
@@ -346,3 +349,26 @@ export const notas = async p => {
   const url = `${NOTAS}${p.replace('.', '-')}-notes`;
   return { parche: p, url, ...await guardado(`notas-${p}`, 24, async () => leerNotas(await (await bajar(url)).text())) };
 };
+
+// ---------- Teamfight Tactics ----------
+
+// Un ajuste como el 19.2b va en la misma página que el 19.2.
+export const paginaTft = (p, idioma = 'es-mx') => `https://teamfighttactics.leagueoflegends.com/${idioma}/news/game-updates/teamfight-tactics-patch-${p.replace(/[a-z]+$/, '').replace('.', '-')}/`;
+
+export async function tft() {
+  // Se piden en inglés: en español, OP.GG traduce los rasgos como en España.
+  const { data, metadata: { patch: parche } } = await guardado('tft', 6, () => opgg('tft_list_meta_decks', { lang: 'en_US' }));
+  const set = `TFTSet${parseInt(parche)}`, v = await version();
+  const cat = await guardado(`tft-${set}`, 24 * 7, async () => {
+    const [juego, rasgos] = await Promise.all([json(`${CD}/cdragon/tft/es_mx.json`), json(`${DD}/cdn/${v}/data/en_US/tft-trait.json`)]);
+    return T.leerCatalogo(juego, set, rasgos.data);
+  });
+  // Sin las notas se pierde qué cambió, no la guía.
+  const notas = await guardado(`notas-tft-${parche}`, 24, async () => {
+    const [es, en] = await Promise.all(['es-mx', 'en-us'].map(async i => (await bajar(paginaTft(parche, i))).text()));
+    const nombres = [cat.campeones, cat.rasgos, cat.objetos].flatMap(x => Object.values(x).map(y => y.nombre)), ajuste = T.leerNotas(es, nombres, true);
+    // Los ajustes de mitad de parche salen primero en inglés, y a veces no se traducen.
+    return { cambios: T.leerNotas(es, nombres), ajuste: ajuste.length ? ajuste : T.leerNotas(en, nombres, true), traducido: ajuste.length > 0 };
+  }).catch(() => null);
+  return { composiciones: data, parche, cat, v, notas };
+}

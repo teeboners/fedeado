@@ -478,6 +478,9 @@ export function elegir(meta, { fuera, mios, rival, contra, aliados, fichas }) {
 
 // ---------- Notas de parche ----------
 
+// El texto de un trozo de HTML de las notas de Riot.
+export const limpio = t => t.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&quot;/g, '"').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+
 // ¿Mejora o empeora? Compara los números de «antes ⇒ después»; en enfriamientos y costos, bajar es mejorar.
 export function sentido(cambios) {
   let sube = 0, baja = 0;
